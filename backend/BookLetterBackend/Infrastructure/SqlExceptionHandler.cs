@@ -70,6 +70,7 @@ public sealed class SqlExceptionHandler : IExceptionHandler
     private static (int? StatusCode, string Title) Classify(int errorNumber) => errorNumber switch
     {
         SqlErrorNumbers.IssueBookValidation => (StatusCodes.Status400BadRequest, "Видачу неможливо виконати"),
+        SqlErrorNumbers.InvalidGenreName => (StatusCodes.Status400BadRequest, "Некоректна назва жанру"),
         SqlErrorNumbers.NotEnoughCopies => (StatusCodes.Status409Conflict, "Недостатньо примірників"),
         SqlErrorNumbers.OutsideWorkingHours => (StatusCodes.Status409Conflict, "Операція заборонена в цей час"),
         SqlErrorNumbers.UniqueConstraintViolation or SqlErrorNumbers.UniqueIndexViolation

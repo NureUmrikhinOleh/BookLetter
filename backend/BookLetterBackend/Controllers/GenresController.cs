@@ -39,26 +39,12 @@ public class GenresController : ControllerBase
     }
 
     /// <summary>
-    /// Повертає жанр з усіма його книгами.
-    /// </summary>
-    /// <param name="id">Ідентифікатор жанру.</param>
-    /// <param name="cancellationToken">Токен скасування запиту.</param>
-    [HttpGet("{id:int}")]
-    [ProducesResponseType<GenreDetailsDto>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<GenreDetailsDto>> GetGenreAsync(int id, CancellationToken cancellationToken)
-    {
-        var genre = await FindGenreDetailsAsync(id, cancellationToken);
-
-        return genre is null ? GenreNotFound(id) : Ok(genre);
-    }
-
-    /// <summary>
     /// Додає новий жанр через збережену процедуру dbo.insertGenre.
     /// </summary>
     /// <remarks>
-    /// Назва жанру унікальна: повторна назва призводить до помилки SQL Server,
-    /// яка повертається як 409 Conflict.
+    /// Процедура дозволяє в назві лише українські літери, пробіл, дефіс та апостроф;
+    /// інакше генерує THROW 50003 (400 Bad Request). Назва жанру унікальна: повторна назва
+    /// призводить до помилки SQL Server, яка повертається як 409 Conflict.
     /// </remarks>
     /// <param name="request">Назва нового жанру.</param>
     /// <param name="cancellationToken">Токен скасування запиту.</param>
@@ -80,7 +66,7 @@ public class GenresController : ControllerBase
             .Select(g => new GenreDto(g.GenreId, g.Name, g.Information, g.Books.Count))
             .SingleAsync(cancellationToken);
 
-        return Created($"/api/genres/{genre.GenreId}", genre);
+        return StatusCode(StatusCodes.Status201Created, genre);
     }
 
     /// <summary>
@@ -104,7 +90,10 @@ public class GenresController : ControllerBase
 
         if (genreName is null)
         {
-            return GenreNotFound(id);
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                title: "Жанр не знайдено",
+                detail: $"Жанру з ідентифікатором #{id} не існує.");
         }
 
         await _context.Database.ExecuteSqlAsync(
@@ -127,9 +116,4 @@ public class GenresController : ControllerBase
                     .Select(b => new GenreBookDto(b.BookId, b.Title, b.TotalCount, b.AvailableCount, b.Description))
                     .ToList()))
             .FirstOrDefaultAsync(cancellationToken);
-
-    private ObjectResult GenreNotFound(int id) => Problem(
-        statusCode: StatusCodes.Status404NotFound,
-        title: "Жанр не знайдено",
-        detail: $"Жанру з ідентифікатором #{id} не існує.");
 }

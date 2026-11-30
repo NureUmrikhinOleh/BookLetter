@@ -11,6 +11,9 @@ public static class SqlErrorNumbers
     /// <summary>Тригер tr_Books_WorkingTimeGuard: додавання книг поза робочим часом (THROW 50002).</summary>
     public const int OutsideWorkingHours = 50002;
 
+    /// <summary>Користувацьке виключення з процедури insertGenre: некоректна назва жанру (THROW 50003).</summary>
+    public const int InvalidGenreName = 50003;
+
     /// <summary>Тригер tr_Lendings_Stock: недостатньо примірників (THROW 50010).</summary>
     public const int NotEnoughCopies = 50010;
 

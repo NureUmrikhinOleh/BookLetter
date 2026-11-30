@@ -62,26 +62,11 @@ public class LendingsController : ControllerBase
     }
 
     /// <summary>
-    /// Повертає одну видачу.
-    /// </summary>
-    /// <param name="id">Ідентифікатор видачі.</param>
-    /// <param name="cancellationToken">Токен скасування запиту.</param>
-    [HttpGet("{id:int}")]
-    [ProducesResponseType<LendingDto>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<LendingDto>> GetLendingAsync(int id, CancellationToken cancellationToken)
-    {
-        var lending = await FindLendingDtoAsync(id, cancellationToken);
-
-        return lending is null ? LendingNotFound(id) : Ok(lending);
-    }
-
-    /// <summary>
     /// Видає книгу читачу через збережену процедуру dbo.issueBook.
     /// </summary>
     /// <remarks>
-    /// Процедура перевіряє параметри і генерує THROW 50001, якщо книги чи читача не існує,
-    /// кількість некоректна або примірників недостатньо. Тригер tr_Lendings_Stock
+    /// Процедура перевіряє параметри і генерує THROW 50001, якщо кількість або строк видачі
+    /// некоректні чи примірників недостатньо. Тригер tr_Lendings_Stock
     /// зменшує available_count книги.
     /// </remarks>
     /// <param name="request">Параметри видачі.</param>
@@ -109,7 +94,7 @@ public class LendingsController : ControllerBase
         var lendingId = results.Single().LendingId;
         var lending = await FindLendingDtoAsync(lendingId, cancellationToken);
 
-        return Created($"/api/lendings/{lendingId}", lending);
+        return StatusCode(StatusCodes.Status201Created, lending);
     }
 
     /// <summary>
@@ -131,7 +116,10 @@ public class LendingsController : ControllerBase
 
         if (lending is null)
         {
-            return LendingNotFound(id);
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                title: "Видачу не знайдено",
+                detail: $"Видачі з ідентифікатором #{id} не існує.");
         }
 
         if (lending.ReturnDate is not null)
@@ -154,9 +142,4 @@ public class LendingsController : ControllerBase
             .Where(l => l.LendingId == id)
             .Select(s_toDto)
             .FirstOrDefaultAsync(cancellationToken);
-
-    private ObjectResult LendingNotFound(int id) => Problem(
-        statusCode: StatusCodes.Status404NotFound,
-        title: "Видачу не знайдено",
-        detail: $"Видачі з ідентифікатором #{id} не існує.");
 }

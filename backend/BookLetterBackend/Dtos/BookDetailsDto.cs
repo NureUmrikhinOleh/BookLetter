@@ -10,8 +10,8 @@ public record BookDetailsDto(
     int TotalCount,
     int AvailableCount,
     string? Description,
-    IReadOnlyList<AuthorShortDto> Authors,
-    IReadOnlyList<GenreShortDto> Genres,
+    IReadOnlyList<string> Authors,
+    IReadOnlyList<string> Genres,
     IReadOnlyList<BookLendingDto> Lendings)
 {
     public int LentOutCount => TotalCount - AvailableCount;

@@ -82,11 +82,11 @@ public class BooksController : ControllerBase
                 b.Description,
                 b.Authors
                     .OrderBy(a => a.Surname)
-                    .Select(a => new AuthorShortDto(a.AuthorId, a.Name + " " + a.Surname))
+                    .Select(a => a.Name + " " + a.Surname)
                     .ToList(),
                 b.Genres
                     .OrderBy(g => g.Name)
-                    .Select(g => new GenreShortDto(g.GenreId, g.Name))
+                    .Select(g => g.Name)
                     .ToList(),
                 b.Lendings
                     .OrderByDescending(l => l.LendingDate)
